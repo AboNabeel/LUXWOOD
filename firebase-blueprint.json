@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global editable settings, hero copy, workshop story, KPI figures, and contact details for Abo Nabel.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tagline": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "heroTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "minLength": 2, "maxLength": 420 },
+        "heroImageUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "heroCtaLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "aboutTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "aboutBody": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "aboutImageUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "statYearsValue": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "statYearsLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "statProjectsValue": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "statProjectsLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "statWarrantyValue": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "statWarrantyLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "statCustomValue": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "statCustomLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "whatsapp": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "address": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "workingHours": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "footerNote": { "type": "string", "maxLength": 220 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "tagline",
+        "heroTitle",
+        "heroSubtitle",
+        "heroImageUrl",
+        "heroCtaLabel",
+        "aboutTitle",
+        "aboutBody",
+        "aboutImageUrl",
+        "statYearsValue",
+        "statYearsLabel",
+        "statProjectsValue",
+        "statProjectsLabel",
+        "statWarrantyValue",
+        "statWarrantyLabel",
+        "statCustomValue",
+        "statCustomLabel",
+        "phone",
+        "whatsapp",
+        "email",
+        "address",
+        "workingHours",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A carpentry, kitchen, or custom furniture portfolio showcase item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["مطابخ", "موبيليا", "غرف نوم", "خزائن", "ديكور خشبي"]
+        },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 1200 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "material": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "dimensions": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 100 },
+        "year": { "type": "string", "minLength": 4, "maxLength": 12 },
+        "order": { "type": "number" },
+        "isFeatured": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "summary",
+        "description",
+        "imageUrl",
+        "material",
+        "year",
+        "order",
+        "isFeatured",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoItem": {
+      "title": "VideoItem",
+      "description": "A showcase video from the Abo Nabel workshop or finished project tours.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["مطابخ", "موبيليا", "الورشة", "خزائن", "ديكور خشبي"]
+        },
+        "description": { "type": "string", "maxLength": 600 },
+        "videoUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "thumbnailUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "duration": { "type": "string", "maxLength": 20 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "videoUrl",
+        "thumbnailUrl",
+        "order",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "A carpentry, kitchen, or custom furniture service offered by Abo Nabel.",
+      "type": "object",
+      "properties": {
+        "number": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["number", "title", "description", "order", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "A verified customer review for Abo Nabel craftsmanship.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "clientRole": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "quote": { "type": "string", "minLength": 6, "maxLength": 600 },
+        "projectRef": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientName", "clientRole", "quote", "order", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "A private customer quote request submitted from the contact form.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "serviceType": {
+          "type": "string",
+          "enum": ["مطابخ", "موبيليا", "غرف نوم", "خزائن", "ديكور خشبي", "استشارة عامة"]
+        },
+        "budget": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "completed"]
+        },
+        "adminNote": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "phone", "serviceType", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Publicly readable singleton site configuration ('main'), editable by verified admins only."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio gallery items (published items readable publicly, all items manageable by admins)."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoItem" },
+      "description": "Workshop and finished project videos (published readable publicly, all manageable by admins)."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Craftsmanship and carpentry service catalog."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Customer reviews shown on the public showcase."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "PII-isolated customer quote requests: public create only, admin-only read/update/delete."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator UIDs managed strictly by the bootstrapped owner."
+    }
+  }
+}

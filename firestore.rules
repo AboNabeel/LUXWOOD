@@ -1,0 +1,339 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Hardened Helpers ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'brahymfhd13@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val.size() == 0
+            || val.matches('^https://.+')
+            || val.matches('^http://.+')
+            || val.matches('^/src/assets/images/[a-zA-Z0-9_\\-\\.]+$'));
+    }
+
+    function isRequiredSafeUrl(val, maxLen) {
+      return val is string
+        && val.size() >= 1
+        && val.size() <= maxLen
+        && (val.matches('^https://.+')
+            || val.matches('^http://.+')
+            || val.matches('^/src/assets/images/[a-zA-Z0-9_\\-\\.]+$'));
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brandName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl', 'heroCtaLabel',
+          'aboutTitle', 'aboutBody', 'aboutImageUrl',
+          'statYearsValue', 'statYearsLabel', 'statProjectsValue', 'statProjectsLabel',
+          'statWarrantyValue', 'statWarrantyLabel', 'statCustomValue', 'statCustomLabel',
+          'phone', 'whatsapp', 'email', 'address', 'workingHours', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl', 'heroCtaLabel',
+          'aboutTitle', 'aboutBody', 'aboutImageUrl',
+          'statYearsValue', 'statYearsLabel', 'statProjectsValue', 'statProjectsLabel',
+          'statWarrantyValue', 'statWarrantyLabel', 'statCustomValue', 'statCustomLabel',
+          'phone', 'whatsapp', 'email', 'address', 'workingHours',
+          'instagramUrl', 'facebookUrl', 'youtubeUrl', 'tiktokUrl', 'footerNote', 'updatedAt'
+        ])
+        && isStr(data.brandName, 1, 80)
+        && isStr(data.tagline, 1, 140)
+        && isStr(data.heroTitle, 2, 160)
+        && isStr(data.heroSubtitle, 2, 420)
+        && isRequiredSafeUrl(data.heroImageUrl, 600)
+        && isStr(data.heroCtaLabel, 1, 60)
+        && isStr(data.aboutTitle, 2, 140)
+        && isStr(data.aboutBody, 5, 1200)
+        && isRequiredSafeUrl(data.aboutImageUrl, 600)
+        && isStr(data.statYearsValue, 1, 30)
+        && isStr(data.statYearsLabel, 1, 60)
+        && isStr(data.statProjectsValue, 1, 30)
+        && isStr(data.statProjectsLabel, 1, 60)
+        && isStr(data.statWarrantyValue, 1, 30)
+        && isStr(data.statWarrantyLabel, 1, 60)
+        && isStr(data.statCustomValue, 1, 30)
+        && isStr(data.statCustomLabel, 1, 60)
+        && isStr(data.phone, 5, 40)
+        && isStr(data.whatsapp, 5, 40)
+        && isStr(data.email, 3, 120)
+        && isStr(data.address, 2, 240)
+        && isStr(data.workingHours, 2, 160)
+        && (!('instagramUrl' in data) || isSafeUrl(data.instagramUrl, 300))
+        && (!('facebookUrl' in data) || isSafeUrl(data.facebookUrl, 300))
+        && (!('youtubeUrl' in data) || isSafeUrl(data.youtubeUrl, 300))
+        && (!('tiktokUrl' in data) || isSafeUrl(data.tiktokUrl, 300))
+        && (!('footerNote' in data) || isStr(data.footerNote, 0, 220))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'summary', 'description', 'imageUrl',
+          'material', 'year', 'order', 'isFeatured', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'summary', 'description', 'imageUrl',
+          'material', 'dimensions', 'location', 'year', 'order',
+          'isFeatured', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.title, 2, 120)
+        && data.category in ['مطابخ', 'موبيليا', 'غرف نوم', 'خزائن', 'ديكور خشبي']
+        && isStr(data.summary, 2, 240)
+        && isStr(data.description, 2, 1200)
+        && isRequiredSafeUrl(data.imageUrl, 600)
+        && isStr(data.material, 1, 100)
+        && (!('dimensions' in data) || isStr(data.dimensions, 0, 80))
+        && (!('location' in data) || isStr(data.location, 0, 100))
+        && isStr(data.year, 4, 12)
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.isFeatured is bool
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideo(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'videoUrl', 'thumbnailUrl',
+          'order', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'description', 'videoUrl', 'thumbnailUrl',
+          'duration', 'order', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.title, 2, 120)
+        && data.category in ['مطابخ', 'موبيليا', 'الورشة', 'خزائن', 'ديكور خشبي']
+        && (!('description' in data) || isStr(data.description, 0, 600))
+        && isRequiredSafeUrl(data.videoUrl, 600)
+        && isRequiredSafeUrl(data.thumbnailUrl, 600)
+        && (!('duration' in data) || isStr(data.duration, 0, 20))
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['number', 'title', 'description', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['number', 'title', 'description', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && isStr(data.number, 1, 10)
+        && isStr(data.title, 2, 120)
+        && isStr(data.description, 4, 500)
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll(['clientName', 'clientRole', 'quote', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['clientName', 'clientRole', 'quote', 'projectRef', 'order', 'isPublished', 'createdAt', 'updatedAt'])
+        && isStr(data.clientName, 2, 80)
+        && isStr(data.clientRole, 2, 120)
+        && isStr(data.quote, 6, 600)
+        && (!('projectRef' in data) || isStr(data.projectRef, 0, 100))
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['fullName', 'phone', 'serviceType', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'phone', 'email', 'serviceType', 'budget', 'message', 'status', 'adminNote', 'createdAt', 'updatedAt'])
+        && isStr(data.fullName, 2, 100)
+        && isStr(data.phone, 7, 30)
+        && (!('email' in data) || isStr(data.email, 0, 120))
+        && data.serviceType in ['مطابخ', 'موبيليا', 'غرف نوم', 'خزائن', 'ديكور خشبي', 'استشارة عامة']
+        && (!('budget' in data) || isStr(data.budget, 0, 80))
+        && isStr(data.message, 5, 1500)
+        && data.status in ['new', 'contacted', 'completed']
+        && (!('adminNote' in data) || isStr(data.adminNote, 0, 600))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+        && isStr(data.email, 3, 120)
+        && (!('displayName' in data) || isStr(data.displayName, 0, 100))
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow create: if isValidId(configId)
+        && configId == 'main'
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(configId)
+        && configId == 'main'
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'tagline', 'heroTitle', 'heroSubtitle', 'heroImageUrl', 'heroCtaLabel',
+          'aboutTitle', 'aboutBody', 'aboutImageUrl',
+          'statYearsValue', 'statYearsLabel', 'statProjectsValue', 'statProjectsLabel',
+          'statWarrantyValue', 'statWarrantyLabel', 'statCustomValue', 'statCustomLabel',
+          'phone', 'whatsapp', 'email', 'address', 'workingHours',
+          'instagramUrl', 'facebookUrl', 'youtubeUrl', 'tiktokUrl', 'footerNote', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'summary', 'description', 'imageUrl',
+          'material', 'dimensions', 'location', 'year', 'order',
+          'isFeatured', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'description', 'videoUrl', 'thumbnailUrl',
+          'duration', 'order', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(videoId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'number', 'title', 'description', 'order', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+      allow create: if isValidId(testimonialId)
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(testimonialId)
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientName', 'clientRole', 'quote', 'projectRef', 'order', 'isPublished', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    // PII-isolated Customer Quote Requests
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && (!('adminNote' in incoming()) || incoming().adminNote == '')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Admin Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isVerifiedUser() && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isBootstrappedAdmin();
+      allow update: if false;
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin() && adminUid != request.auth.uid;
+    }
+  }
+}

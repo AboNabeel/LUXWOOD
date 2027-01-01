@@ -1,0 +1,6 @@
+{
+  "name": "Abo Nabel — للنجارة والموبيليا والمطابخ",
+  "description": "موقع ومعرض أعمال أبو نبيل للنجارة العربية الفاخرة والموبيليا والمطابخ المصممة حسب الطلب مع معرض صور وفيديوهات ولوحة تحكم كاملة للمدير.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
